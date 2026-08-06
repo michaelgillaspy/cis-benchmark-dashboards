@@ -6,7 +6,7 @@ clicking through opens a full dashboard with filtering, search, detail modals, a
 
 Deployed via GitHub Pages — no build step, no framework, no server-side component.
 
-**Live demo:** enable GitHub Pages on this repo (Settings → Pages → Deploy from a branch → `main` / root).
+**Live demo:** https://michaelgillaspy.github.io/cis-benchmark-dashboards/
 
 > **About the data in this repo**
 > The benchmark files under `benchmarks/` are **synthetic demo data written for this repository**.
