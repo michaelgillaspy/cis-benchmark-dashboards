@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIS Benchmark Compliance Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #475569;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header .version {
+            color: #718096;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Landing page styles */
+        .landing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .landing-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .landing-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .landing-card h2 {
+            color: #2d3748;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .landing-card .card-version {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .landing-card .card-stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .landing-card .card-stat {
+            background: #f7fafc;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .landing-card .card-stat.rate-excellent {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .landing-card .card-stat.rate-good {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .landing-card .card-stat.rate-poor {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #718096;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #2d3748;
+        }
+
+        /* Dashboard styles */
+        .implementation-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .implementation-rate-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .implementation-rate-card.excellent {
+            background: #48bb78;
+            color: #22543d;
+        }
+
+        .implementation-rate-card.good {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .implementation-rate-card.poor {
+            background: #dc2626;
+            color: white;
+        }
+
+        .implementation-rate-card.l2-card.l2-excellent {
+            background: #48bb78;
+            color: #22543d;
+        }
+
+        .implementation-rate-card.l2-card.l2-good {
+            background: #68d391;
+            color: #22543d;
+        }
+
+        .implementation-rate-card.l2-card.l2-fair {
+            background: #9ae6b4;
+            color: #22543d;
+        }
+
+        .compliance-percentage {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .compliance-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 4px;
+            transition: width 0.8s ease-in-out;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        select, input[type="search"] {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+            background: white;
+        }
+
+        select:focus, input[type="search"]:focus {
+            outline: none;
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+        }
+
+        .results-info {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f7fafc;
+            font-weight: 700;
+            color: #2d3748;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.level-l1 {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge.level-l2 {
+            background: #bee3f8;
+            color: #3730a3;
+        }
+
+        .badge.level-bl {
+            background: #bee3f8;
+            color: #2a69ac;
+        }
+
+        .badge.status-implemented {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge.status-not-implemented {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .badge.status-partial {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.status-unknown {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .badge.status-to-review {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .details-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .details-btn:hover {
+            background: #3182ce;
+            transform: translateY(-1px);
+        }
+
+        .details-btn:active {
+            transform: translateY(0);
+        }
+
+        .export-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            min-width: 140px;
+        }
+
+        .export-btn:hover {
+            background: #38a169;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+        }
+
+        .export-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .modal-header {
+            background: #475569;
+            color: white;
+            padding: 25px 30px;
+            border-radius: 12px 12px 0 0;
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            padding-right: 40px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .detail-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .detail-label {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            margin-right: 10px;
+            word-break: break-word;
+            padding-right: 15px;
+        }
+
+        .detail-value code {
+            background: #f7fafc;
+            color: #2d3748;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SFMono-Regular', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-size: 0.9rem;
+            border-left: 3px solid #667eea;
+            position: relative;
+            display: inline-block;
+        }
+
+        .code-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 4px 6px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            z-index: 10;
+        }
+
+        .code-container:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: #3182ce;
+        }
+
+        .copy-btn.copied {
+            background: #48bb78;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #feb2b2;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .implementation-cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .compliance-percentage {
+                font-size: 3rem;
+            }
+
+            .controls-row {
+                flex-direction: column;
+            }
+
+            .control-group {
+                width: 100%;
+                min-width: unset;
+            }
+
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.9rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 10px;
+                max-height: 95vh;
+            }
+
+            .modal-header {
+                padding: 20px 25px;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .modal-title {
+                font-size: 1.3rem;
+            }
+
+            .landing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="loading" id="loading">Loading CIS Benchmark Data...</div>
+
+        <!-- Landing page - shown when no benchmark is selected -->
+        <div id="landing" style="display: none;">
+            <div class="header">
+                <h1>CIS Benchmark Compliance Dashboards</h1>
+                <div class="version">Select a benchmark to view compliance status</div>
+            </div>
+            <div class="landing-grid" id="landing-grid">
+                <!-- Populated dynamically from manifest.json -->
+            </div>
+        </div>
+
+        <!-- Dashboard - shown when a benchmark is selected -->
+        <div id="dashboard" style="display: none;">
+            <div class="header">
+                <a href="./" class="back-link">&larr; All Benchmarks</a>
+                <h1 id="document-title">CIS Benchmark Compliance Dashboard</h1>
+                <div class="version" id="document-version">Loading...</div>
+            </div>
+
+            <div class="implementation-cards-grid">
+                <div class="implementation-rate-card" id="implementation-rate-card">
+                    <div class="compliance-percentage" id="compliance-percentage">0%</div>
+                    <div class="compliance-label">Overall L1 Implementation Rate</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="implementation-rate-card l2-card" id="l2-implementation-rate-card">
+                    <div class="compliance-percentage" id="l2-compliance-percentage">0%</div>
+                    <div class="compliance-label">Overall L2 Implementation Rate</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="l2-progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="l1-controls">0</div>
+                    <div class="stat-label">Level 1 Controls</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="l2-controls">0</div>
+                    <div class="stat-label">Level 2 Controls</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="l1-implemented">0</div>
+                    <div class="stat-label">L1 Implemented</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="l2-implemented">0</div>
+                    <div class="stat-label">L2 Implemented</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="controls-row">
+                    <div class="control-group">
+                        <label for="level-filter">Security Level</label>
+                        <select id="level-filter">
+                            <option value="all">All Levels</option>
+                            <option value="L1">Level 1 (L1)</option>
+                            <option value="L2">Level 2 (L2)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="status-filter">Implementation Status</label>
+                        <select id="status-filter">
+                            <option value="all">All Status</option>
+                            <option value="Yes">Implemented</option>
+                            <option value="No">Not Implemented</option>
+                            <option value="Partial">Partially Implemented</option>
+                            <option value="Review">Review</option>
+                            <option value="Unknown">Unknown</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="search-input">Search</label>
+                        <input type="search" id="search-input" placeholder="Search all fields...">
+                    </div>
+                    <div class="control-group">
+                        <label>&nbsp;</label>
+                        <button id="export-csv" class="export-btn">Export to CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-info" id="results-info">
+                Showing 0 recommendations
+            </div>
+
+            <div class="table-container">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Number</th>
+                                <th>Level</th>
+                                <th>Title</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recommendations-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="error-container"></div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Recommendation Details</h2>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === ROUTING ===
+        // Determine if we're showing the landing page or a specific benchmark
+        function getBenchmarkFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('benchmark');
+        }
+
+        let allRecommendations = [];
+        let filteredRecommendations = [];
+
+        // Helper function to determine the actual implementation status
+        function getImplementationStatus(complianceStatusValue) {
+            if (complianceStatusValue === 'Yes' || complianceStatusValue === 'Implemented') return 'Yes';
+            if (complianceStatusValue === 'No' || complianceStatusValue === 'Not Implemented') return 'No';
+            if (complianceStatusValue === 'Partial' || complianceStatusValue === 'Partially' || complianceStatusValue === 'Partially Implemented') return 'Partial';
+            if (complianceStatusValue === 'Review') return 'Review';
+            return 'Unknown';
+        }
+
+        // Compute quick stats from a recommendations array
+        function computeStats(recommendations) {
+            const l1 = recommendations.filter(r => r.Level && r.Level.includes('(L1)'));
+            const l2 = recommendations.filter(r => r.Level && r.Level.includes('(L2)'));
+            const l1Impl = l1.filter(r => getImplementationStatus(r['Compliance Status']) === 'Yes').length;
+            const l2Impl = l2.filter(r => getImplementationStatus(r['Compliance Status']) === 'Yes').length;
+            const l1Pct = l1.length > 0 ? Math.round((l1Impl / l1.length) * 100) : 0;
+            const l2Pct = l2.length > 0 ? Math.round((l2Impl / l2.length) * 100) : 0;
+            return {
+                total: recommendations.length,
+                l1Total: l1.length,
+                l2Total: l2.length,
+                l1Implemented: l1Impl,
+                l2Implemented: l2Impl,
+                l1Pct: l1Pct,
+                l2Pct: l2Pct
+            };
+        }
+
+        // === LANDING PAGE ===
+        async function initLanding() {
+            try {
+                const response = await fetch('./manifest.json');
+                if (!response.ok) throw new Error('Could not load manifest.json');
+                const benchmarks = await response.json();
+
+                const grid = document.getElementById('landing-grid');
+                grid.innerHTML = '';
+
+                // Load each benchmark's data to show stats on landing cards
+                const cardPromises = benchmarks.map(async (benchmark) => {
+                    const card = document.createElement('a');
+                    card.className = 'landing-card';
+                    card.href = '?benchmark=' + encodeURIComponent(benchmark.slug);
+
+                    // Start with title while data loads
+                    card.innerHTML = '<h2>' + benchmark.title + '</h2><div class="card-version">Loading...</div>';
+                    grid.appendChild(card);
+
+                    try {
+                        const dataResp = await fetch('./benchmarks/' + benchmark.slug + '/' + (benchmark.file || 'Data.json'));
+                        if (!dataResp.ok) throw new Error('Failed to load');
+                        const data = await dataResp.json();
+                        const stats = computeStats(data.recommendations || []);
+
+                        card.innerHTML =
+                            '<h2>' + (data.document_title || benchmark.title) + '</h2>' +
+                            '<div class="card-version">' + (data.document_version || '') + '</div>' +
+                            '<div class="card-stats">' +
+                                '<span class="card-stat">' + stats.total + ' Controls</span>' +
+                                '<span class="card-stat ' + (stats.l1Pct >= 90 ? 'rate-excellent' : stats.l1Pct >= 70 ? 'rate-good' : 'rate-poor') + '">L1: ' + stats.l1Pct + '% Implemented</span>' +
+                                '<span class="card-stat ' + (stats.l2Pct >= 80 ? 'rate-excellent' : stats.l2Pct >= 60 ? 'rate-good' : 'rate-poor') + '">L2: ' + stats.l2Pct + '% Implemented</span>' +
+                            '</div>';
+                    } catch (e) {
+                        card.innerHTML =
+                            '<h2>' + benchmark.title + '</h2>' +
+                            '<div class="card-version" style="color: #c53030;">Error loading data</div>';
+                    }
+                });
+
+                await Promise.all(cardPromises);
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('landing').style.display = 'block';
+            } catch (error) {
+                showError('Failed to load benchmark list: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // === DASHBOARD ===
+        // Load benchmark data
+        async function loadData(benchmarkSlug) {
+            // Look up the JSON filename from manifest, fall back to Data.json
+            var jsonFile = 'Data.json';
+            try {
+                const manifestResp = await fetch('./manifest.json');
+                if (manifestResp.ok) {
+                    const manifest = await manifestResp.json();
+                    const entry = manifest.find(function(b) { return b.slug === benchmarkSlug; });
+                    if (entry && entry.file) jsonFile = entry.file;
+                }
+            } catch (e) { /* use default */ }
+            const dataUrl = './benchmarks/' + benchmarkSlug + '/' + jsonFile;
+            const response = await fetch(dataUrl);
+            if (!response.ok) {
+                throw new Error('HTTP error! status: ' + response.status);
+            }
+            return await response.json();
+        }
+
+        // Function to format text with clickable URLs
+        function formatTextWithClickableUrls(text) {
+            if (!text) return 'No information provided';
+            const urlPattern = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+)/gi;
+            let formattedText = text.replace(urlPattern, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: #4299e1; text-decoration: underline;">$1</a>');
+            formattedText = formattedText.replace(/(\d+\.\s)/g, '<br>$1').replace(/^<br>/, '');
+            return formattedText;
+        }
+
+        // Function to format text with code blocks
+        function formatTextWithCodeBlocks(text) {
+            if (!text) return 'No information provided';
+            let formattedText = text;
+
+            formattedText = formattedText.replace(/\|\|CODE\|\|(.*?)\|\|CODE\|\|/gs, function(match, codeContent) {
+                const codeId = 'code-' + Math.random().toString(36).substr(2, 9);
+                return '<span class="code-container"><code id="' + codeId + '">' + codeContent + '</code><button class="copy-btn" onclick="copyCodeToClipboard(\'' + codeId + '\', this)">Copy</button></span>';
+            });
+
+            formattedText = formattedText.replace(/\|\|\s*CODE\s*\|\|(.*?)\|\|\s*CODE\s*\|\|/gs, function(match, codeContent) {
+                const codeId = 'code-' + Math.random().toString(36).substr(2, 9);
+                return '<span class="code-container"><code id="' + codeId + '">' + codeContent + '</code><button class="copy-btn" onclick="copyCodeToClipboard(\'' + codeId + '\', this)">Copy</button></span>';
+            });
+
+            formattedText = formattedText.replace(/(?<![:\s])\s+(\d+)\.\s+([A-Z][a-z])/g, '<br>$1. $2');
+            return formattedText.replace(/(^|\.[\s\n]+)(\d+\.\s)/g, '$1<br>$2').replace(/^<br>/, '');
+        }
+
+        // Initialize dashboard for a specific benchmark
+        async function initDashboard(benchmarkSlug) {
+            try {
+                const data = await loadData(benchmarkSlug);
+                allRecommendations = data.recommendations || [];
+
+                document.getElementById('document-title').textContent = data.document_title || 'CIS Benchmark Compliance Dashboard';
+                document.getElementById('document-version').textContent = data.document_version || 'Version Unknown';
+
+                // Update page title
+                document.title = (data.document_title || 'CIS Benchmark') + ' - Compliance Dashboard';
+
+                updateStats();
+                updateImplementationRate();
+                updateL2ImplementationRate();
+
+                filteredRecommendations = [...allRecommendations];
+                updateTable();
+                updateResultsInfo();
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+
+            } catch (error) {
+                showError('Failed to load CIS Benchmark data: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Update statistics cards
+        function updateStats() {
+            const l1Controls = allRecommendations.filter(r => r.Level && r.Level.includes('(L1)')).length;
+            const l2Controls = allRecommendations.filter(r => r.Level && r.Level.includes('(L2)')).length;
+            const l1Implemented = allRecommendations.filter(r =>
+                getImplementationStatus(r['Compliance Status']) === 'Yes' && r.Level && r.Level.includes('(L1)')
+            ).length;
+            const l2Implemented = allRecommendations.filter(r =>
+                getImplementationStatus(r['Compliance Status']) === 'Yes' && r.Level && r.Level.includes('(L2)')
+            ).length;
+
+            document.getElementById('l1-implemented').textContent = l1Implemented;
+            document.getElementById('l2-implemented').textContent = l2Implemented;
+            document.getElementById('l1-controls').textContent = l1Controls;
+            document.getElementById('l2-controls').textContent = l2Controls;
+        }
+
+        // Update implementation rate card (L1 controls only)
+        function updateImplementationRate() {
+            const l1Controls = allRecommendations.filter(r => r.Level && r.Level.includes('(L1)'));
+            const l1Implemented = l1Controls.filter(r => getImplementationStatus(r['Compliance Status']) === 'Yes');
+            const percentage = l1Controls.length > 0 ? Math.round((l1Implemented.length / l1Controls.length) * 100) : 0;
+
+            const card = document.getElementById('implementation-rate-card');
+            const percentageEl = document.getElementById('compliance-percentage');
+            const progressFill = document.getElementById('progress-fill');
+
+            percentageEl.textContent = percentage + '%';
+            progressFill.style.width = percentage + '%';
+
+            card.className = 'implementation-rate-card';
+            if (percentage >= 90) {
+                card.classList.add('excellent');
+            } else if (percentage >= 70) {
+                card.classList.add('good');
+            } else {
+                card.classList.add('poor');
+            }
+        }
+
+        // Update L2 implementation rate card
+        function updateL2ImplementationRate() {
+            const l2Controls = allRecommendations.filter(r => r.Level && r.Level.includes('(L2)'));
+            const l2Implemented = l2Controls.filter(r => getImplementationStatus(r['Compliance Status']) === 'Yes');
+            const percentage = l2Controls.length > 0 ? Math.round((l2Implemented.length / l2Controls.length) * 100) : 0;
+
+            const card = document.getElementById('l2-implementation-rate-card');
+            const percentageEl = document.getElementById('l2-compliance-percentage');
+            const progressFill = document.getElementById('l2-progress-fill');
+
+            percentageEl.textContent = percentage + '%';
+            progressFill.style.width = percentage + '%';
+
+            card.className = 'implementation-rate-card l2-card';
+            if (percentage >= 80) {
+                card.classList.add('l2-excellent');
+            } else if (percentage >= 60) {
+                card.classList.add('l2-good');
+            } else {
+                card.classList.add('l2-fair');
+            }
+        }
+
+        // Filter recommendations
+        function filterRecommendations() {
+            const levelFilter = document.getElementById('level-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+
+            filteredRecommendations = allRecommendations.filter(recommendation => {
+                if (levelFilter !== 'all') {
+                    if (!recommendation.Level || !recommendation.Level.includes('(' + levelFilter + ')')) {
+                        return false;
+                    }
+                }
+
+                if (statusFilter !== 'all') {
+                    const actualStatus = getImplementationStatus(recommendation['Compliance Status']);
+                    if (statusFilter === 'Partial') {
+                        if (actualStatus !== 'Partial') return false;
+                    } else if (statusFilter !== actualStatus) {
+                        return false;
+                    }
+                }
+
+                if (searchTerm) {
+                    const normalizeText = (text) => {
+                        return text.toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+                    };
+                    const normalizedSearchTerm = normalizeText(searchTerm);
+                    const searchFields = ['Number', 'Title', 'Description', 'Rationale', 'Reasoning', 'Audit', 'Impact', 'Default Value'];
+                    const match = searchFields.some(field => {
+                        const value = recommendation[field];
+                        if (typeof value !== 'string') return false;
+                        return normalizeText(value).includes(normalizedSearchTerm);
+                    });
+                    if (!match) return false;
+                }
+
+                return true;
+            });
+
+            updateTable();
+            updateResultsInfo();
+        }
+
+        // Update results information
+        function updateResultsInfo() {
+            const count = filteredRecommendations.length;
+            const total = allRecommendations.length;
+            const resultsInfo = document.getElementById('results-info');
+
+            if (count === total) {
+                resultsInfo.textContent = 'Showing all ' + total + ' recommendations';
+            } else {
+                resultsInfo.textContent = 'Showing ' + count + ' of ' + total + ' recommendations';
+            }
+        }
+
+        // Update recommendations table
+        function updateTable() {
+            const tbody = document.getElementById('recommendations-table');
+            tbody.innerHTML = '';
+
+            filteredRecommendations.forEach((recommendation) => {
+                const row = document.createElement('tr');
+
+                const levelMatch = recommendation.Level ? recommendation.Level.match(/\((L1|L2|BL)\)/) : null;
+                const level = levelMatch ? levelMatch[1] : '';
+
+                const actualStatus = getImplementationStatus(recommendation['Compliance Status']);
+                let statusClass, statusText;
+
+                switch(actualStatus) {
+                    case 'Yes':
+                        statusClass = 'status-implemented';
+                        statusText = 'Implemented';
+                        break;
+                    case 'No':
+                        statusClass = 'status-not-implemented';
+                        statusText = 'Not Implemented';
+                        break;
+                    case 'Partial':
+                        statusClass = 'status-partial';
+                        statusText = 'Partial';
+                        break;
+                    case 'Review':
+                        statusClass = 'status-to-review';
+                        statusText = 'Review';
+                        break;
+                    default:
+                        statusClass = 'status-unknown';
+                        statusText = 'Unknown';
+                        break;
+                }
+
+                row.innerHTML =
+                    '<td>' + (recommendation.Number || '') + '</td>' +
+                    '<td>' + (level ? '<span class="badge level-' + level.toLowerCase() + '">' + level + '</span>' : '') + '</td>' +
+                    '<td style="max-width: 400px;">' + (recommendation.Title || '') + '</td>' +
+                    '<td><span class="badge ' + statusClass + '">' + statusText + '</span></td>' +
+                    '<td><button class="details-btn" data-number="' + recommendation.Number + '">Details</button></td>';
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // Open modal with recommendation details
+        function openModal(recommendationNumber) {
+            const recommendation = allRecommendations.find(r => r.Number === recommendationNumber);
+            if (!recommendation) return;
+
+            const modal = document.getElementById('modal-overlay');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            title.textContent = recommendation.Title || 'Recommendation Details';
+
+            const fieldConfig = {
+                'Number': { order: 1, label: 'Number', defaultValue: 'N/A' },
+                'Level': { order: 2, label: 'Level', customHandler: (value) => {
+                    const levelMatch = value ? value.match(/\((L1|L2|BL)\)/) : null;
+                    return levelMatch ? levelMatch[1] : 'Unknown';
+                }},
+                'Title': { order: 3, label: 'Title', skipDisplay: true },
+                'Compliance Status': { order: 4, label: 'Implementation Status', defaultValue: 'Unknown' },
+                'Reasoning': { order: 5, label: 'Reasoning', skipEmpty: true },
+                'Related Policies': { order: 6, label: 'Related Policies', skipEmpty: true },
+                'Description': { order: 7, label: 'Description', defaultValue: 'No description available' },
+                'Profile Applicability': { order: 8, label: 'Profile Applicability', skipEmpty: true },
+                'Rationale': { order: 9, label: 'Rationale', defaultValue: 'No rationale provided' },
+                'Impact': { order: 10, label: 'Impact', defaultValue: 'No impact information provided' },
+                'Audit': { order: 11, label: 'Audit Steps', defaultValue: 'No audit steps provided', formatFunction: 'formatTextWithCodeBlocks' },
+                'Remediation': { order: 12, label: 'Remediation', defaultValue: 'No remediation steps provided', formatFunction: 'formatTextWithCodeBlocks' },
+                'Default Value': { order: 13, label: 'Default Value', defaultValue: 'No default value specified' },
+                'References': { order: 14, label: 'References', defaultValue: 'No references provided', formatFunction: 'formatTextWithClickableUrls' },
+                'Additional Information': { order: 15, label: 'Additional Information', skipEmpty: true }
+            };
+
+            const fields = Object.keys(recommendation).map(key => ({
+                key,
+                value: recommendation[key],
+                config: fieldConfig[key] || { order: 999, label: key }
+            })).sort((a, b) => a.config.order - b.config.order);
+
+            let bodyHTML = '';
+            fields.forEach(field => {
+                const { key, value, config } = field;
+
+                if (config.skipDisplay) return;
+                if (config.skipEmpty && (!value || value.trim() === '')) return;
+
+                let displayValue = value || config.defaultValue || 'No information provided';
+
+                if (config.customHandler) {
+                    displayValue = config.customHandler(value);
+                } else if (config.formatFunction) {
+                    if (config.formatFunction === 'formatTextWithCodeBlocks') {
+                        displayValue = formatTextWithCodeBlocks(displayValue);
+                    } else if (config.formatFunction === 'formatTextWithClickableUrls') {
+                        displayValue = formatTextWithClickableUrls(displayValue);
+                    }
+                }
+
+                bodyHTML +=
+                    '<div class="detail-section">' +
+                        '<div class="detail-label">' + config.label + '</div>' +
+                        '<div class="detail-value">' + displayValue + '</div>' +
+                    '</div>';
+            });
+
+            body.innerHTML = bodyHTML;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('modal-overlay');
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Export filtered data to CSV
+        function exportToCSV() {
+            const headers = ['Number', 'Level', 'Title', 'Compliance Status', 'Reasoning', 'Description', 'Rationale', 'Impact', 'Audit', 'Remediation', 'Default Value', 'References'];
+            let csvContent = headers.join(',') + '\n';
+
+            filteredRecommendations.forEach(rec => {
+                const row = [
+                    rec.Number || '',
+                    (rec.Level ? rec.Level.replace(/[()]/g, '') : ''),
+                    '"' + (rec.Title || '').replace(/"/g, '""') + '"',
+                    rec['Compliance Status'] || '',
+                    '"' + (rec.Reasoning || '').replace(/"/g, '""') + '"',
+                    '"' + (rec.Description || '').replace(/"/g, '""') + '"',
+                    '"' + (rec.Rationale || '').replace(/"/g, '""') + '"',
+                    '"' + (rec.Impact || '').replace(/"/g, '""') + '"',
+                    '"' + (rec.Audit || '').replace(/"/g, '""').replace(/\|\|CODE\|\|/g, '') + '"',
+                    '"' + (rec.Remediation || '').replace(/"/g, '""').replace(/\|\|CODE\|\|/g, '') + '"',
+                    '"' + (rec['Default Value'] || '').replace(/"/g, '""') + '"',
+                    '"' + (rec.References || '').replace(/"/g, '""') + '"'
+                ];
+                csvContent += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            const now = new Date();
+            const timestamp = now.getFullYear() +
+                             ('0' + (now.getMonth() + 1)).slice(-2) +
+                             ('0' + now.getDate()).slice(-2) + '_' +
+                             ('0' + now.getHours()).slice(-2) +
+                             ('0' + now.getMinutes()).slice(-2);
+            const filename = 'CIS_Benchmark_Export_' + timestamp + '.csv';
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Copy code block content to clipboard
+        function copyCodeToClipboard(codeId, button) {
+            const codeElement = document.getElementById(codeId);
+            const text = codeElement.textContent;
+
+            navigator.clipboard.writeText(text).then(function() {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(function() {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 1500);
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    button.textContent = 'Copied!';
+                    button.classList.add('copied');
+                    setTimeout(function() {
+                        button.textContent = 'Copy';
+                        button.classList.remove('copied');
+                    }, 1500);
+                } catch (err) {
+                    console.error('Fallback copy failed: ', err);
+                }
+                document.body.removeChild(textArea);
+            });
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorContainer = document.getElementById('error-container');
+            errorContainer.innerHTML = '<div class="error">' + message + '</div>';
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const benchmarkSlug = getBenchmarkFromUrl();
+
+            if (!benchmarkSlug) {
+                // Show landing page
+                initLanding();
+                return;
+            }
+
+            // Show dashboard for the selected benchmark
+            // Filter event listeners
+            document.getElementById('level-filter').addEventListener('change', filterRecommendations);
+            document.getElementById('status-filter').addEventListener('change', filterRecommendations);
+
+            let searchTimeout;
+            document.getElementById('search-input').addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(filterRecommendations, 300);
+            });
+
+            document.getElementById('export-csv').addEventListener('click', exportToCSV);
+
+            // Modal event listeners
+            document.getElementById('modal-close').addEventListener('click', closeModal);
+
+            document.getElementById('recommendations-table').addEventListener('click', function(event) {
+                if (event.target.classList.contains('details-btn')) {
+                    const recommendationNumber = event.target.getAttribute('data-number');
+                    openModal(recommendationNumber);
+                }
+            });
+
+            // Add click handlers for stat cards
+            setTimeout(function() {
+                const cards = document.querySelectorAll('.stat-card');
+                for (let i = 0; i < cards.length; i++) {
+                    const card = cards[i];
+                    const label = card.querySelector('.stat-label');
+
+                    if (label && label.textContent.includes('L1 Implemented')) {
+                        card.style.cursor = 'pointer';
+                        card.addEventListener('click', function() {
+                            document.getElementById('level-filter').value = 'L1';
+                            document.getElementById('status-filter').value = 'Yes';
+                            document.getElementById('search-input').value = '';
+                            filterRecommendations();
+                            document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+                        });
+                        card.addEventListener('mouseenter', function() { this.style.background = '#f7fafc'; });
+                        card.addEventListener('mouseleave', function() { this.style.background = 'white'; });
+                    }
+
+                    if (label && label.textContent.includes('L2 Implemented')) {
+                        card.style.cursor = 'pointer';
+                        card.addEventListener('click', function() {
+                            document.getElementById('level-filter').value = 'L2';
+                            document.getElementById('status-filter').value = 'Yes';
+                            document.getElementById('search-input').value = '';
+                            filterRecommendations();
+                            document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+                        });
+                        card.addEventListener('mouseenter', function() { this.style.background = '#f7fafc'; });
+                        card.addEventListener('mouseleave', function() { this.style.background = 'white'; });
+                    }
+
+                    if (label && label.textContent.includes('Level 1 Controls')) {
+                        card.style.cursor = 'pointer';
+                        card.addEventListener('click', function() {
+                            document.getElementById('level-filter').value = 'L1';
+                            document.getElementById('status-filter').value = 'all';
+                            document.getElementById('search-input').value = '';
+                            filterRecommendations();
+                            document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+                        });
+                        card.addEventListener('mouseenter', function() { this.style.background = '#f7fafc'; });
+                        card.addEventListener('mouseleave', function() { this.style.background = 'white'; });
+                    }
+
+                    if (label && label.textContent.includes('Level 2 Controls')) {
+                        card.style.cursor = 'pointer';
+                        card.addEventListener('click', function() {
+                            document.getElementById('level-filter').value = 'L2';
+                            document.getElementById('status-filter').value = 'all';
+                            document.getElementById('search-input').value = '';
+                            filterRecommendations();
+                            document.querySelector('.table-container').scrollIntoView({ behavior: 'smooth' });
+                        });
+                        card.addEventListener('mouseenter', function() { this.style.background = '#f7fafc'; });
+                        card.addEventListener('mouseleave', function() { this.style.background = 'white'; });
+                    }
+                }
+            }, 1000);
+
+            // Close modal when clicking outside or pressing escape
+            document.getElementById('modal-overlay').addEventListener('click', function(event) {
+                if (event.target === this) {
+                    closeModal();
+                }
+            });
+
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    closeModal();
+                }
+            });
+
+            initDashboard(benchmarkSlug);
+        });
+    </script>
+</body>
+</html>

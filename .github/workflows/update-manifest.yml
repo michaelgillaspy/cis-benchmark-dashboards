@@ -1,0 +1,45 @@
+name: Update Benchmark Manifest
+
+on:
+  push:
+    paths:
+      - 'benchmarks/*/*.json'
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate manifest.json
+        run: |
+          echo "[" > manifest.json
+          first=true
+          for dir in benchmarks/*/; do
+            json_file=$(find "${dir}" -maxdepth 1 -name "*.json" -print -quit)
+            if [ -n "$json_file" ]; then
+              slug=$(basename "$dir")
+              title=$(python3 -c "import json; print(json.load(open('${json_file}'))['document_title'])" 2>/dev/null || echo "$slug")
+              if [ "$first" = true ]; then
+                first=false
+              else
+                echo "," >> manifest.json
+              fi
+              file=$(basename "$json_file")
+              printf '  {"slug": "%s", "title": "%s", "file": "%s"}' "$slug" "$title" "$file" >> manifest.json
+            fi
+          done
+          echo "" >> manifest.json
+          echo "]" >> manifest.json
+
+      - name: Commit manifest if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git diff --cached --quiet || git commit -m "Auto-update manifest.json"
+          git push

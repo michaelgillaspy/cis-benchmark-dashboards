@@ -1,0 +1,4 @@
+[
+  {"slug": "demo-web-browser", "title": "Demo Web Browser Hardening Benchmark", "file": "Demo_Web_Browser.json"},
+  {"slug": "demo-windows-workstation", "title": "Demo Windows Workstation Hardening Benchmark", "file": "Demo_Windows_Workstation.json"}
+]
